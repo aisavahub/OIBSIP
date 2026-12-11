@@ -1,0 +1,3 @@
+[build]
+  base = "WebDev-L2-Calculator"
+  publish = "."
