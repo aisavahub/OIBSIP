@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Velvet Gate</title>
+  <!-- Runs before the page draws: no session means straight back to login -->
+  <script>
+    try {
+      if (!sessionStorage.getItem("oibsip-session")) location.replace("login.html");
+    } catch (e) { location.replace("login.html"); }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="dashboard">
+  <div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <main class="glass wide" id="card">
+    <p class="brand">Velvet Gate</p>
+    <h1>Hello, <span id="user-name">friend</span></h1>
+    <p class="lead">You are inside the protected area. Only logged-in users can see this page.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">Account created</span>
+        <span class="stat-value" id="created-at">-</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">This session started</span>
+        <span class="stat-value" id="login-at">-</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Status</span>
+        <span class="stat-value">Signed in</span>
+      </div>
+    </div>
+
+    <button type="button" class="primary" id="logout-btn">Logout</button>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

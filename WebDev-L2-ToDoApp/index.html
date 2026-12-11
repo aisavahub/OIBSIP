@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Done &amp; Dusted | To-Do App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+
+    <header class="top">
+      <h1>Done <span>&amp;</span> Dusted</h1>
+      <p class="sub">Write it down. Tick it off. Move on.</p>
+    </header>
+
+    <form id="task-form" class="add" autocomplete="off">
+      <label for="task-input" class="sr-only">New task</label>
+      <input id="task-input" type="text" maxlength="120" placeholder="What needs doing today?">
+      <button type="submit">Add Task</button>
+    </form>
+    <p id="form-error" class="error" role="alert" hidden></p>
+
+    <div class="columns">
+      <section class="column pending-col" aria-labelledby="pending-title">
+        <div class="col-head">
+          <h2 id="pending-title">Pending Tasks</h2>
+          <span id="pending-count" class="badge">0 pending</span>
+        </div>
+        <ul id="pending-list" class="list"></ul>
+        <p id="pending-empty" class="empty">Nothing pending. Enjoy the quiet, or add something above.</p>
+      </section>
+
+      <section class="column done-col" aria-labelledby="done-title">
+        <div class="col-head">
+          <h2 id="done-title">Completed Tasks</h2>
+          <span id="done-count" class="badge">0 completed</span>
+        </div>
+        <ul id="done-list" class="list"></ul>
+        <p id="done-empty" class="empty">No finished tasks yet. Your wins will land here.</p>
+      </section>
+    </div>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
