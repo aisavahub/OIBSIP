@@ -2,6 +2,13 @@
 const USERS_KEY = "oibsip-users";       // localStorage: list of registered users
 const SESSION_KEY = "oibsip-session";   // sessionStorage: who is logged in right now
 
+// ===== VALIDATION RULES =====
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;   // something@something.something
+const MIN_PASSWORD_LENGTH = 8;
+
+function hasLetter(pw) { return /[A-Za-z]/.test(pw); }
+function hasNumber(pw) { return /\d/.test(pw); }
+
 // ===== STORAGE HELPERS (try/catch in case storage is blocked) =====
 function getUsers() {
   try {
@@ -66,11 +73,16 @@ function clearInvalid(...inputs) {
   inputs.forEach(i => i.classList.remove("invalid"));
 }
 
-// Show / hide password button
+// ===== SHOW / HIDE PASSWORD =====
+// Needs in the HTML:  <button type="button" id="toggle-pw">Show</button>
+// and the password input with id="password"
 const toggleBtn = document.getElementById("toggle-pw");
 if (toggleBtn) {
-  toggleBtn.addEventListener("click", () => {
+  toggleBtn.setAttribute("type", "button");   // stops the button from submitting the form
+  toggleBtn.addEventListener("click", (event) => {
+    event.preventDefault();
     const pw = document.getElementById("password");
+    if (!pw) return;
     const showing = pw.type === "text";
     pw.type = showing ? "password" : "text";
     toggleBtn.textContent = showing ? "Show" : "Hide";
@@ -105,9 +117,12 @@ if (page === "register") {
   if (getSession()) location.replace("dashboard.html");
 
   const form = document.getElementById("register-form");
-  const usernameEl = document.getElementById("username");
+  form.noValidate = true;   // we show our own messages instead of the browser's pop-ups
+
+  const emailEl = document.getElementById("username");   // the email field
   const passwordEl = document.getElementById("password");
   const ruleLength = document.getElementById("rule-length");
+  const ruleLetter = document.getElementById("rule-letter");   // optional in the HTML
   const ruleNumber = document.getElementById("rule-number");
   const meterBar = document.getElementById("meter-bar");
   const meterLabel = document.getElementById("meter-label");
@@ -115,15 +130,17 @@ if (page === "register") {
   // Live feedback while typing the password
   passwordEl.addEventListener("input", () => {
     const pw = passwordEl.value;
-    const longEnough = pw.length >= 8;
-    const hasNumber = /\d/.test(pw);
+    const longEnough = pw.length >= MIN_PASSWORD_LENGTH;
+    const letterOk = hasLetter(pw);
+    const numberOk = hasNumber(pw);
 
-    ruleLength.classList.toggle("met", longEnough);
-    ruleNumber.classList.toggle("met", hasNumber);
+    if (ruleLength) ruleLength.classList.toggle("met", longEnough);
+    if (ruleLetter) ruleLetter.classList.toggle("met", letterOk);
+    if (ruleNumber) ruleNumber.classList.toggle("met", numberOk);
 
     let score = 0;
     if (longEnough) score++;
-    if (hasNumber) score++;
+    if (letterOk && numberOk) score++;
     if (pw.length >= 12) score++;
     if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
     if (/[^A-Za-z0-9]/.test(pw)) score++;
@@ -141,27 +158,35 @@ if (page === "register") {
     meterBar.style.background = levels[level][2];
     clearInvalid(passwordEl);
   });
-  usernameEl.addEventListener("input", () => clearInvalid(usernameEl));
+  emailEl.addEventListener("input", () => clearInvalid(emailEl));
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     messageEl.hidden = true;
+    clearInvalid(emailEl, passwordEl);
 
-    const username = usernameEl.value.trim();
+    const email = emailEl.value.trim();
     const password = passwordEl.value;
 
     // 1. No empty submissions
-    if (username === "" || password === "") {
-      if (username === "") usernameEl.classList.add("invalid");
+    if (email === "" || password === "") {
+      if (email === "") emailEl.classList.add("invalid");
       if (password === "") passwordEl.classList.add("invalid");
       showMessage("Please fill in both fields.");
       return;
     }
 
-    // 2. Password rules: at least 8 characters and at least 1 number
-    if (password.length < 8 || !/\d/.test(password)) {
+    // 2. Email must look like a real email address
+    if (!EMAIL_PATTERN.test(email)) {
+      emailEl.classList.add("invalid");
+      showMessage("Please enter a valid email address, like name@example.com.");
+      return;
+    }
+
+    // 3. Password rules: at least 8 characters, with at least 1 letter and 1 number
+    if (password.length < MIN_PASSWORD_LENGTH || !hasLetter(password) || !hasNumber(password)) {
       passwordEl.classList.add("invalid");
-      showMessage("Password must be at least 8 characters and include a number.");
+      showMessage("Password must be at least 8 characters and include both letters and numbers.");
       return;
     }
 
@@ -170,22 +195,22 @@ if (page === "register") {
       return;
     }
 
-    // 3. Duplicate check (ignore upper/lower case)
+    // 4. Duplicate check (ignore upper/lower case)
     const users = getUsers();
-    const exists = users.some(u => u.username.toLowerCase() === username.toLowerCase());
+    const exists = users.some(u => u.username.toLowerCase() === email.toLowerCase());
     if (exists) {
-      usernameEl.classList.add("invalid");
-      showMessage("That username or email is already registered.");
+      emailEl.classList.add("invalid");
+      showMessage("That email is already registered. Try logging in instead.");
       return;
     }
 
-    // 4. Hash the password and save (the real password is never stored)
+    // 5. Hash the password and save (the real password is never stored)
     const submitBtn = form.querySelector("button[type='submit']");
     submitBtn.disabled = true;
 
     const salt = makeSalt();
     const hash = await hashPassword(password, salt);
-    users.push({ username: username, salt: salt, hash: hash, createdAt: Date.now() });
+    users.push({ username: email, salt: salt, hash: hash, createdAt: Date.now() });
 
     if (!saveUsers(users)) {
       submitBtn.disabled = false;
@@ -203,21 +228,32 @@ if (page === "login") {
   if (getSession()) location.replace("dashboard.html");
 
   const form = document.getElementById("login-form");
-  const usernameEl = document.getElementById("username");
+  form.noValidate = true;   // we show our own messages instead of the browser's pop-ups
+
+  const emailEl = document.getElementById("username");   // the email field
   const passwordEl = document.getElementById("password");
+
+  emailEl.addEventListener("input", () => clearInvalid(emailEl));
+  passwordEl.addEventListener("input", () => clearInvalid(passwordEl));
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     messageEl.hidden = true;
-    clearInvalid(usernameEl, passwordEl);
+    clearInvalid(emailEl, passwordEl);
 
-    const username = usernameEl.value.trim();
+    const email = emailEl.value.trim();
     const password = passwordEl.value;
 
-    if (username === "" || password === "") {
-      if (username === "") usernameEl.classList.add("invalid");
+    if (email === "" || password === "") {
+      if (email === "") emailEl.classList.add("invalid");
       if (password === "") passwordEl.classList.add("invalid");
       showMessage("Please fill in both fields.");
+      return;
+    }
+
+    if (!EMAIL_PATTERN.test(email)) {
+      emailEl.classList.add("invalid");
+      showMessage("Please enter a valid email address, like name@example.com.");
       return;
     }
 
@@ -226,12 +262,14 @@ if (page === "login") {
       return;
     }
 
-    const user = getUsers().find(u => u.username.toLowerCase() === username.toLowerCase());
+    const user = getUsers().find(u => u.username.toLowerCase() === email.toLowerCase());
     const attempt = user ? await hashPassword(password, user.salt) : null;
 
-    // One shared message: never reveal whether the username or the password was wrong
+    // One shared message: never reveal whether the email or the password was wrong
     if (!user || attempt !== user.hash) {
-      showMessage("Incorrect username or password.");
+      emailEl.classList.add("invalid");
+      passwordEl.classList.add("invalid");
+      showMessage("Incorrect email or password. Please check and try again.");
       return;
     }
 
