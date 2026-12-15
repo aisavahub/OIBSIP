@@ -3,9 +3,9 @@
 Projects completed during the **Oasis Infobyte Student Internship Program (OIBSIP)**, Web Development & Designing track.
 
 **Author:** Bello Aisha Opemipo
-**Email:** [your email]
-**LinkedIn:** [your LinkedIn profile link]
-**Demo video:** [YouTube or LinkedIn video link]
+**Email:** [boldstepaishah@gmail.com]
+**LinkedIn:** [www.linkedin.com/in/aisha-bello-311b6b335]
+
 
 ---
 
@@ -13,10 +13,10 @@ Projects completed during the **Oasis Infobyte Student Internship Program (OIBSI
 
 | # | Project | Folder | Live Demo |
 |---|---------|--------|-----------|
-| 1 | Calculator | `WebDev-L2-Calculator` | [link] |
-| 2 | To-Do Web App | `WebDev-L2-ToDoApp` | [link] |
+| 1 | Calculator | `WebDev-L2-Calculator` | https://app.netlify.com/projects/oibsip-calculator/ |
+| 2 | To-Do Web App | `WebDev-L2-ToDoApp` | https://app.netlify.com/projects/oibsip-to-doapp/ |
 | 3 | Login Authentication System | `WebDev-L2-LoginSystem` | https://aisava-loginsystem.netlify.app |
-| 4 | Tribute Page | `WebDev-L2-TributePage` | [link] |
+| 4 | Tribute Page | `WebDev-L2-TributePage` | https://app.netlify.com/projects/oibsip-muhazyusuf/ |
 
 **Tools used across all projects:** HTML5, CSS3, JavaScript, VS Code, Git & GitHub, Netlify (deployment)
 
